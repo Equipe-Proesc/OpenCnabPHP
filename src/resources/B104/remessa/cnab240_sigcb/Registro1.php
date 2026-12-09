@@ -25,6 +25,7 @@
  */
 namespace CnabPHP\resources\B104\remessa\cnab240_sigcb;
 use CnabPHP\resources\generico\remessa\cnab240\Generico1;
+use CnabPHP\RemessaAbstract;
 use Exception;
 
 class Registro1 extends Generico1
@@ -150,4 +151,30 @@ class Registro1 extends Generico1
 			'tipo'=>'alfa',
 			'required'=>true),
 	);
+
+	/**
+	 * Beneficiario com 6 digitos usa o leiaute de lote 060; com 7 digitos, o 067 (padrao do $meta).
+	 *
+	 * @param array|null $data
+	 */
+	public function __construct($data = null)
+	{
+		if (strlen(RemessaAbstract::$entryData['codigo_beneficiario']) < 7) {
+			$this->meta['versa_layout']['default'] = '060';
+			$this->meta['codigo_beneficiario']['tamanho'] = 6;
+			$this->meta['uso_caixa1']['tamanho'] = 14;
+		}
+		parent::__construct($data);
+	}
+
+	/**
+	 * No leiaute 067 o campo 14.1 (posicoes 60-65) vai zerado; no 060 repete o codigo do beneficiario.
+	 *
+	 * @param mixed $value
+	 */
+	protected function set_codigo_convenio($value)
+	{
+		$beneficiario = RemessaAbstract::$entryData['codigo_beneficiario'];
+		$this->data['codigo_convenio'] = strlen($beneficiario) < 7 ? $beneficiario : 0;
+	}
 }

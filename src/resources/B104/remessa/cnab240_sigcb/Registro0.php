@@ -25,6 +25,7 @@
  */
 namespace CnabPHP\resources\B104\remessa\cnab240_sigcb;
 use \CnabPHP\resources\generico\remessa\cnab240\Generico0;
+use CnabPHP\RemessaAbstract;
 use Exception;
 
 class Registro0 extends Generico0
@@ -121,7 +122,7 @@ class Registro0 extends Generico0
 			'required'=>true),
 		'versao_layout'=>array(
 			'tamanho'=>3,
-			'default'=>'101',
+			'default'=>'107',
 			'tipo'=>'int',
 			'required'=>true),
 		'densidade_gravacao'=>array(
@@ -150,4 +151,19 @@ class Registro0 extends Generico0
 			'tipo'=>'alfa',
 			'required'=>true),
 	);
+
+	/**
+	 * Beneficiario com 6 digitos usa o leiaute 101; com 7 digitos, o 107 (padrao do $meta).
+	 *
+	 * @param array|null $data
+	 */
+	public function __construct($data = null)
+	{
+		if (strlen(RemessaAbstract::$entryData['codigo_beneficiario']) < 7) {
+			$this->meta['codigo_beneficiario']['tamanho'] = 6;
+			$this->meta['uso_caixa2']['tamanho'] = 8;
+			$this->meta['versao_layout']['default'] = '101';
+		}
+		parent::__construct($data);
+	}
 }
