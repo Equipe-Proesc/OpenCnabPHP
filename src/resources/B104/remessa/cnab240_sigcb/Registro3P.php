@@ -102,7 +102,7 @@ class Registro3P extends Generico3 {
             'tipo' => 'int',
             'required' => true),
         'nosso_numero' => array(//13.3P
-            'tamanho' => 16,
+            'tamanho' => 15,
             'default' => '',
             'tipo' => 'int',
             'required' => true),
@@ -252,7 +252,7 @@ class Registro3P extends Generico3 {
             'tipo' => 'int',
             'required' => true),
         'filler5' => array(//41.3P
-            'tamanho' => 9,
+            'tamanho' => 10,
             'default' => '0',
             'tipo' => 'int',
             'required' => true),
@@ -263,7 +263,16 @@ class Registro3P extends Generico3 {
             'required' => true),
     );
 
+    /**
+     * Beneficiario com 6 digitos ocupa 24-29 (leiaute 060); com 7 digitos, 24-30 (padrao do $meta).
+     *
+     * @param array|null $data
+     */
     public function __construct($data = null) {
+        if (strlen(RemessaAbstract::$entryData['codigo_beneficiario']) < 7) {
+            $this->meta['codigo_convenio']['tamanho'] = 6;
+            $this->meta['filler2']['tamanho'] = 8;
+        }
         if (empty($this->data))
             parent::__construct($data);
         $this->inserirDetalhe($data);
